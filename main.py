@@ -61,12 +61,15 @@ while running:
     # Draw
     screen.fill(BACKGROUND)
 
+    # Line connecting each node to the next
+    points = [(node.x_position, node.y_position) for node in nodes]
+    pygame.draw.lines(screen, "#E586FF", False, points, 2)
+
     for node in nodes:
         node.draw(screen)
 
     pygame.draw.rect(
-        screen, ("#E600FF"), (0, 0, SCREEN_WIDTH, SCREEN_HEIGHT), 2
-    )  # Screen border
+        screen, ("#000000"), (0, 0, SCREEN_WIDTH, SCREEN_HEIGHT), 1)  # Screen border
 
     pygame.display.flip()
     clock.tick(FPS)
