@@ -71,6 +71,11 @@ while running:
     pygame.draw.rect(
         screen, ("#000000"), (0, 0, SCREEN_WIDTH, SCREEN_HEIGHT), 1)  # Screen border
 
+    # FPS counter (top right)
+    fps_text = font.render(f"FPS: {clock.get_fps():.0f}", True, (60, 60, 80))
+    fps_rect = fps_text.get_rect(topright=(SCREEN_WIDTH - 10, 10))
+    screen.blit(fps_text, fps_rect)
+
     pygame.display.flip()
     clock.tick(FPS)
 
