@@ -42,7 +42,7 @@ class WaveNode:
         )
 
 
-NUM_NODES = 10
+NUM_NODES = 115
 spacing = SCREEN_WIDTH / (NUM_NODES + 1)
 
 nodes = []
@@ -50,6 +50,16 @@ for i in range(NUM_NODES):
     x = spacing * (i + 1)
     nodes.append(WaveNode(SCREEN_HEIGHT / 2, x, 5, 0))
 
+
+def draw_hud():  # Draws the stats in the top left and the controls along the bottom
+    lines = [f"FPS: {clock.get_fps():.0f}", f"Nodes: {NUM_NODES}"]
+    if paused:
+        lines.append("PAUSED")
+    for n, line in enumerate(lines):
+        screen.blit(font.render(line, True, "#000000"), (10, 10 + n * 24))
+
+
+paused = False
 
 # Game loop
 running = True
@@ -68,13 +78,10 @@ while running:
     for node in nodes:
         node.draw(screen)
 
-    pygame.draw.rect(
-        screen, ("#000000"), (0, 0, SCREEN_WIDTH, SCREEN_HEIGHT), 1)  # Screen border
+    # Border
+    pygame.draw.rect(screen, ("#000000"), (0, 0, SCREEN_WIDTH, SCREEN_HEIGHT), 1)
 
-    # FPS counter (top right)
-    fps_text = font.render(f"FPS: {clock.get_fps():.0f}", True, (60, 60, 80))
-    fps_rect = fps_text.get_rect(topright=(SCREEN_WIDTH - 10, 10))
-    screen.blit(fps_text, fps_rect)
+    draw_hud()
 
     pygame.display.flip()
     clock.tick(FPS)
