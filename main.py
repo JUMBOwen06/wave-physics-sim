@@ -42,13 +42,31 @@ class WaveNode:
         )
 
 
-NUM_NODES = 115
+NUM_NODES = 50
+TENSION = 0.01  # How hard each node is pulled toward its neighbours (must stay under 1 or it blows up)
+DAMPING = 0.01  # Fraction of velocity lost each frame so waves die out
+REST_Y = SCREEN_HEIGHT / 2
 spacing = SCREEN_WIDTH / (NUM_NODES + 1)
 
 nodes = []
 for i in range(NUM_NODES):
     x = spacing * (i + 1)
-    nodes.append(WaveNode(SCREEN_HEIGHT / 2, x, 5, 0))
+    nodes.append(WaveNode(REST_Y, x, 5, 0))
+
+
+def update_physics():  # Pulls each node toward its neighbours; the ends are tied to the rest line
+    heights = [REST_Y] + [node.y_position for node in nodes] + [REST_Y]
+    for i, node in enumerate(nodes):
+        pull = heights[i] + heights[i + 2] - 2 * heights[i + 1]
+        node.y_velocity += TENSION * pull - DAMPING * node.y_velocity
+    for node in nodes:
+        node.y_position += node.y_velocity
+
+
+def pluck(mouse_x, mouse_y):  # Grabs the node nearest the mouse and holds it there
+    i = min(max(round(mouse_x / spacing) - 1, 0), NUM_NODES - 1)
+    nodes[i].y_position = mouse_y
+    nodes[i].y_velocity = 0
 
 
 def draw_hud():  # Draws the stats in the top left and the controls along the bottom
@@ -67,6 +85,14 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+        elif event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+            paused = not paused
+
+    # Update
+    if not paused:
+        update_physics()
+    if pygame.mouse.get_pressed()[0]:  # Hold left click to drag the string
+        pluck(*pygame.mouse.get_pos())
 
     # Draw
     screen.fill(BACKGROUND)
